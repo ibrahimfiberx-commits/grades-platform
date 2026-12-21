@@ -1,0 +1,1381 @@
+/* ================= المتغيرات اللونية والوضع الليلي والنهاري ================= */
+:root {
+    --bg-color: #f4f7fe;
+    --bg-gradient: radial-gradient(circle at 12% 14%, rgba(37, 99, 235, 0.10), transparent 46%),
+                   radial-gradient(circle at 88% 86%, rgba(124, 58, 237, 0.10), transparent 46%);
+    --card-bg: rgba(255, 255, 255, 0.94);
+    --text-main: #0f172a;
+    --text-muted: #5b6b82;
+    --border-color: #e2e8f0;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --purple: #7c3aed;
+    --purple-hover: #6d28d9;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.16);
+    --input-bg: #f8fafc;
+    --nav-bg: rgba(255, 255, 255, 0.86);
+    --neu-bg: #e8eef7;
+    --neu-shadow-light: -7px -7px 15px rgba(255, 255, 255, 0.95);
+    --neu-shadow-dark: 7px 7px 16px rgba(15, 23, 42, 0.16);
+    --neu-inset-light: inset -4px -4px 9px rgba(255, 255, 255, 0.9);
+    --neu-inset-dark: inset 4px 4px 10px rgba(15, 23, 42, 0.18);
+}
+
+[data-theme="dark"] {
+    --bg-color: #090d16;
+    --bg-gradient: radial-gradient(circle at 12% 14%, rgba(59, 130, 246, 0.16), transparent 46%),
+                   radial-gradient(circle at 88% 86%, rgba(139, 92, 246, 0.15), transparent 46%);
+    --card-bg: rgba(17, 24, 39, 0.90);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --border-color: #1e293b;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --purple: #8b5cf6;
+    --purple-hover: #7c3aed;
+    --shadow: 0 12px 30px -6px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 24px 48px -12px rgba(0, 0, 0, 0.72);
+    --input-bg: #0f172a;
+    --nav-bg: rgba(15, 23, 42, 0.86);
+    --neu-bg: #162033;
+    --neu-shadow-light: -6px -6px 14px rgba(51, 65, 85, 0.35);
+    --neu-shadow-dark: 7px 7px 16px rgba(2, 6, 23, 0.85);
+    --neu-inset-light: inset -4px -4px 8px rgba(51, 65, 85, 0.3);
+    --neu-inset-dark: inset 4px 4px 10px rgba(2, 6, 23, 0.85);
+}
+
+/* ================= الأساسيات ================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Tajawal', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    background-color: var(--bg-color);
+    background-image: var(--bg-gradient);
+    background-attachment: fixed;
+    color: var(--text-main);
+    min-height: 100vh;
+    min-height: 100dvh;
+    line-height: 1.65;
+    transition: background-color 0.35s ease, color 0.35s ease;
+    overflow-x: clip;
+    position: relative;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* طبقات الخلفية الرسومية الثابتة */
+.bg-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(85px);
+    opacity: 0.42;
+    animation: floatOrb 18s ease-in-out infinite alternate;
+}
+
+.orb-1 {
+    width: clamp(220px, 34vw, 380px);
+    height: clamp(220px, 34vw, 380px);
+    background: rgba(37, 99, 235, 0.28);
+    top: -90px;
+    right: -80px;
+}
+
+.orb-2 {
+    width: clamp(240px, 38vw, 420px);
+    height: clamp(240px, 38vw, 420px);
+    background: rgba(124, 58, 237, 0.24);
+    bottom: -110px;
+    left: -90px;
+    animation-delay: -6s;
+}
+
+.orb-3 {
+    width: clamp(180px, 26vw, 280px);
+    height: clamp(180px, 26vw, 280px);
+    background: rgba(16, 185, 129, 0.16);
+    top: 45%;
+    left: 42%;
+    animation-delay: -11s;
+}
+
+.grid-overlay {
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+                      linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+    background-size: 36px 36px;
+    mask-image: radial-gradient(circle at center, black 45%, transparent 95%);
+}
+
+@keyframes floatOrb {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(24px, -18px) scale(1.06); }
+    100% { transform: translate(-18px, 22px) scale(0.96); }
+}
+
+.container {
+    width: 100%;
+    max-width: min(1240px, 94vw);
+    margin: 0 auto;
+    padding-inline: clamp(12px, 2.5vw, 24px);
+}
+
+/* ================= الشريط العلوي ================= */
+.navbar {
+    background: var(--nav-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding-top: env(safe-area-inset-top, 0px);
+    box-shadow: 0 4px 20px -10px rgba(15, 23, 42, 0.08);
+}
+
+.nav-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 72px;
+    gap: 12px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    min-width: 0;
+}
+
+.logo > div:last-child {
+    min-width: 0;
+}
+
+.logo-icon {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--primary), var(--purple));
+    display: grid;
+    place-items: center;
+    color: white;
+    font-size: 1.25rem;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.28);
+    transition: transform 0.25s ease;
+}
+
+.logo:hover .logo-icon {
+    transform: rotate(-4deg) scale(1.04);
+}
+
+.logo h1 {
+    font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+    font-weight: 800;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.logo span {
+    font-size: clamp(0.72rem, 1.5vw, 0.8rem);
+    color: var(--text-muted);
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.btn-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    border: 1px solid var(--border-color);
+    background: var(--input-bg);
+    color: var(--text-main);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    font-size: 1.15rem;
+    transition: all 0.22s ease;
+}
+
+.btn-icon:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary);
+    color: var(--primary);
+    box-shadow: 0 6px 14px rgba(37, 99, 235, 0.14);
+}
+
+/* ================= إدارة الشاشات والحركات ================= */
+.main-content {
+    padding-top: clamp(22px, 4vw, 42px);
+    padding-bottom: clamp(40px, 6vw, 72px);
+}
+
+.view {
+    display: none;
+}
+
+.view.active {
+    display: block;
+}
+
+.fade-in {
+    animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.scale-in {
+    animation: scaleIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* ================= البطاقات ================= */
+.card {
+    background: var(--card-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border-color);
+    border-radius: 22px;
+    padding: clamp(18px, 3vw, 28px);
+    box-shadow: var(--shadow);
+    transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+/* ================= الشاشة الرئيسية ================= */
+.hero-header {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto clamp(28px, 5vw, 48px);
+    padding-inline: 6px;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(37, 99, 235, 0.11);
+    border: 1px solid rgba(37, 99, 235, 0.18);
+    color: var(--primary);
+    font-weight: 700;
+    font-size: clamp(0.78rem, 1.5vw, 0.86rem);
+    margin-bottom: 12px;
+}
+
+.hero-header h2 {
+    font-size: clamp(1.55rem, 4vw, 2.4rem);
+    font-weight: 900;
+    margin-bottom: 12px;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+.hero-header p {
+    color: var(--text-muted);
+    font-size: clamp(0.95rem, 2vw, 1.1rem);
+}
+
+.portal-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: clamp(18px, 3vw, 28px);
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.portal-card {
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.card-shine {
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 180px;
+    height: 180px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.28), transparent 70%);
+    pointer-events: none;
+    transition: transform 0.5s ease;
+}
+
+.portal-card:hover .card-shine {
+    transform: translate(-35px, 35px) scale(1.2);
+}
+
+.portal-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-lg);
+}
+
+.student-card:hover { border-color: var(--primary); }
+.teacher-card:hover { border-color: var(--purple); }
+
+.hidden-portal {
+    display: none !important;
+}
+
+.icon-box {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    font-size: 1.65rem;
+    color: white;
+    flex-shrink: 0;
+}
+
+.icon-box.blue { background: linear-gradient(135deg, #2563eb, #38bdf8); box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28); }
+.icon-box.purple { background: linear-gradient(135deg, #7c3aed, #c084fc); box-shadow: 0 8px 20px rgba(124, 58, 237, 0.28); }
+.center-icon { margin: 0 auto 14px; }
+
+.portal-card h3 { font-size: clamp(1.2rem, 2.3vw, 1.45rem); font-weight: 800; }
+.portal-card p { color: var(--text-muted); font-size: clamp(0.9rem, 1.6vw, 0.98rem); flex-grow: 1; }
+
+.card-link {
+    font-weight: 700;
+    color: var(--primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    transition: gap 0.2s ease;
+}
+
+.portal-card:hover .card-link {
+    gap: 12px;
+}
+
+.teacher-card .card-link { color: var(--purple); }
+
+/* ================= نماذج الدخول ================= */
+.btn-back {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    min-height: 40px;
+    transition: all 0.2s ease;
+}
+
+.btn-back:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+    transform: translateX(3px);
+}
+
+.auth-card {
+    max-width: 480px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.auth-card h2 { text-align: center; font-size: clamp(1.35rem, 2.8vw, 1.7rem); font-weight: 800; margin-bottom: 6px; }
+.subtitle { text-align: center; color: var(--text-muted); font-size: clamp(0.88rem, 1.6vw, 0.96rem); margin-bottom: 24px; }
+
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; font-weight: 700; margin-bottom: 8px; font-size: 0.94rem; }
+
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-wrapper i {
+    position: absolute;
+    right: 14px;
+    color: var(--text-muted);
+    pointer-events: none;
+    transition: color 0.2s ease;
+}
+
+.input-wrapper input,
+.input-wrapper select {
+    width: 100%;
+    padding: 12px 42px 12px 14px;
+    min-height: 46px;
+    border-radius: 13px;
+    border: 1px solid var(--border-color);
+    background: var(--input-bg);
+    color: var(--text-main);
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="password"],
+select,
+textarea {
+    width: 100%;
+    padding: 12px 14px;
+    min-height: 44px;
+    border-radius: 13px;
+    border: 1px solid var(--border-color);
+    background: var(--input-bg);
+    color: var(--text-main);
+    font-size: 0.98rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+    background: var(--card-bg);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.input-wrapper:focus-within i {
+    color: var(--primary);
+}
+
+.hint-text {
+    display: block;
+    margin-top: 6px;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+}
+
+.btn-primary, .btn-purple, .btn-outline, .btn-danger-outline {
+    padding: 11px 18px;
+    min-height: 42px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.94rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    transition: all 0.22s ease;
+    white-space: nowrap;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary), #3b82f6);
+    color: white;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
+}
+.btn-primary:hover { background: var(--primary-hover); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(37, 99, 235, 0.32); }
+
+.btn-purple {
+    background: linear-gradient(135deg, var(--purple), #8b5cf6);
+    color: white;
+    box-shadow: 0 6px 16px rgba(124, 58, 237, 0.24);
+}
+.btn-purple:hover { background: var(--purple-hover); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(124, 58, 237, 0.32); }
+
+.btn-outline {
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+}
+.btn-outline:hover:not(:disabled) {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: rgba(37, 99, 235, 0.04);
+}
+.btn-outline:disabled { opacity: 0.42; cursor: not-allowed; }
+
+/* ================= 3D UI × Neumorphism للاسم والرمز للتدريسي والطالب ================= */
+#studentResultView .sheet-header > div:first-child,
+#teacherDashboardView .dashboard-header > div:first-child {
+    background: var(--neu-bg);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 26px;
+    padding: clamp(16px, 2.8vw, 24px);
+    box-shadow: var(--neu-shadow-dark), var(--neu-shadow-light);
+    transform: perspective(900px) rotateX(1.5deg);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+#studentResultView .copyable-line,
+#teacherDashboardView .dashboard-header > div:first-child p {
+    background: var(--neu-bg);
+    border-radius: 16px;
+    padding: 10px 14px;
+    box-shadow: var(--neu-inset-dark), var(--neu-inset-light);
+}
+
+#studentResultView #resStudentName,
+#teacherDashboardView #dashSubjectName {
+    margin: 0;
+    font-weight: 900;
+    text-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+}
+
+#studentResultView #resStudentCode {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 12px;
+    background: var(--neu-bg);
+    color: var(--purple);
+    font-weight: 900;
+    box-shadow: 5px 5px 11px rgba(15, 23, 42, 0.16),
+                -4px -4px 10px rgba(255, 255, 255, 0.9);
+}
+
+[data-theme="dark"] #studentResultView #resStudentCode {
+    box-shadow: 5px 5px 12px rgba(2, 6, 23, 0.8),
+                -3px -3px 8px rgba(51, 65, 85, 0.3);
+}
+
+/* ================= زر سلة المهملات الأحمر (Delete Bin Eats The Label) ================= */
+.btn-danger-outline,
+.btn-delete {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(145deg, #f43f5e, #dc2626 55%, #991b1b);
+    border: 1px solid #b91c1c;
+    color: #ffffff !important;
+    box-shadow: 6px 6px 14px rgba(185, 28, 28, 0.35),
+                -3px -3px 9px rgba(255, 255, 255, 0.45),
+                inset 0 1.5px 2px rgba(255, 255, 255, 0.45),
+                inset 0 -3px 6px rgba(127, 29, 29, 0.55);
+    transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 0.24s ease,
+                filter 0.2s ease;
+}
+
+.btn-danger-outline:hover,
+.btn-delete:hover {
+    transform: translateY(-2px) scale(1.03);
+    filter: brightness(1.06);
+    box-shadow: 8px 8px 18px rgba(153, 27, 27, 0.45),
+                -3px -3px 10px rgba(255, 255, 255, 0.5),
+                inset 0 1.5px 2px rgba(255, 255, 255, 0.55);
+}
+
+.btn-danger-outline:active,
+.btn-delete:active,
+.btn-danger-outline.bin-eating,
+.btn-delete.bin-eating {
+    transform: scale(0.94);
+    box-shadow: inset 4px 4px 10px rgba(127, 29, 29, 0.75),
+                inset -2px -2px 7px rgba(254, 202, 202, 0.35);
+}
+
+.bin-icon-part {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center bottom;
+}
+
+.bin-label-part {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+}
+
+.bin-char {
+    display: inline-block;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.btn-danger-outline:hover .bin-icon-part,
+.btn-delete:hover .bin-icon-part,
+.btn-danger-outline.bin-eating .bin-icon-part,
+.btn-delete.bin-eating .bin-icon-part {
+    animation: binGulpBounce 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.btn-danger-outline:hover .bin-char,
+.btn-delete:hover .bin-char,
+.btn-danger-outline.bin-eating .bin-char,
+.btn-delete.bin-eating .bin-char {
+    animation: charEatenByBin 0.65s cubic-bezier(0.55, 0.055, 0.675, 0.19) forwards;
+    animation-delay: calc(var(--char-index, 0) * 32ms);
+}
+
+.btn-danger-outline:hover i.fa-trash:not(.bin-icon-part *),
+.btn-delete:hover i.fa-trash:not(.bin-icon-part *) {
+    animation: binGulpBounce 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes binGulpBounce {
+    0% { transform: scale(1) rotate(0deg); }
+    30% { transform: scale(1.22) rotate(-14deg) translateY(-2px); }
+    65% { transform: scale(1.12) rotate(10deg) translateY(1px); }
+    100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes charEatenByBin {
+    0% {
+        transform: translate(0, 0) scale(1) rotate(0deg);
+        opacity: 1;
+    }
+    55% {
+        transform: translate(12px, -7px) scale(0.55) rotate(-25deg);
+        opacity: 0.35;
+    }
+    78% {
+        transform: translate(18px, 2px) scale(0.15) rotate(15deg);
+        opacity: 0;
+    }
+    100% {
+        transform: translate(0, 0) scale(1) rotate(0deg);
+        opacity: 1;
+    }
+}
+
+.btn-sm { padding: 6px 12px; min-height: 36px; font-size: 0.84rem; border-radius: 10px; }
+.btn-block { width: 100%; }
+
+.divider {
+    text-align: center;
+    border-bottom: 1px solid var(--border-color);
+    line-height: 0.1em;
+    margin: 24px 0;
+}
+.divider span { background: var(--card-bg); padding: 0 12px; color: var(--text-muted); font-size: 0.85rem; }
+
+/* ================= شاشة نتائج الطالب ================= */
+.top-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.sheet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 22px;
+}
+
+.copyable-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.copyable-line h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); font-weight: 800; margin-top: 6px; word-break: break-word; }
+.code-line { margin-top: 8px; }
+.code-line p { color: var(--text-muted); font-size: 0.94rem; }
+
+.gpa-box {
+    background: linear-gradient(135deg, var(--primary), var(--purple));
+    color: white;
+    padding: 18px 24px;
+    border-radius: 20px;
+    text-align: center;
+    min-width: min(100%, 195px);
+    box-shadow: 0 12px 26px rgba(37, 99, 235, 0.32);
+}
+
+.gpa-box span { font-size: 0.85rem; opacity: 0.92; }
+.gpa-box h3 { font-size: clamp(1.6rem, 3.5vw, 2.2rem); font-weight: 900; line-height: 1.2; margin: 4px 0; }
+.gpa-box small { font-weight: 700; }
+
+.subjects-selector-box {
+    margin-bottom: 18px;
+}
+
+.subjects-selector-box > label {
+    display: block;
+    font-weight: 700;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+}
+
+.subjects-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.subject-chip {
+    padding: 9px 15px;
+    min-height: 40px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: var(--input-bg);
+    color: var(--text-main);
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.subject-chip:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    transform: translateY(-1px);
+}
+
+.subject-chip.active {
+    background: linear-gradient(135deg, var(--primary), var(--purple));
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+}
+
+/* ================= لوحة تحكم التدريسي ================= */
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.dashboard-header h2 { font-size: clamp(1.35rem, 2.8vw, 1.8rem); font-weight: 800; }
+.dashboard-header p { color: var(--text-muted); }
+
+.dashboard-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+    font-size: 1.4rem;
+    color: white;
+}
+
+.stat-icon.blue { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+.stat-icon.green { background: linear-gradient(135deg, #10b981, #059669); }
+.stat-icon.purple { background: linear-gradient(135deg, #7c3aed, #8b5cf6); }
+.stat-icon.orange { background: linear-gradient(135deg, #f59e0b, #d97706); }
+
+.stat-card span { font-size: 0.85rem; color: var(--text-muted); }
+.stat-card h3 { font-size: clamp(1.3rem, 2.4vw, 1.6rem); font-weight: 800; }
+
+/* ================= الجداول ================= */
+.table-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.table-toolbar h3 { font-size: clamp(1.08rem, 2vw, 1.25rem); font-weight: 800; }
+
+.toolbar-right-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    flex: 1 1 320px;
+    justify-content: flex-end;
+}
+
+.search-box {
+    position: relative;
+    width: 100%;
+    max-width: 300px;
+}
+
+.search-box i {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 10px 36px 10px 12px;
+    min-height: 40px;
+    border-radius: 11px;
+    border: 1px solid var(--border-color);
+    background: var(--input-bg);
+    color: var(--text-main);
+    outline: none;
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 14px;
+    border: 1px solid var(--border-color);
+}
+
+.modern-table {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: collapse;
+    text-align: right;
+}
+
+.modern-table th, .modern-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+}
+
+.modern-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.modern-table th {
+    background: var(--input-bg);
+    font-weight: 800;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.modern-table tbody tr {
+    transition: background-color 0.18s ease;
+}
+
+.modern-table tbody tr:hover { background: rgba(37, 99, 235, 0.05); }
+
+.th-editable-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.th-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.th-action-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    cursor: pointer;
+    display: inline-grid;
+    place-items: center;
+    transition: all 0.2s ease;
+}
+
+.th-action-btn:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+.th-action-btn.delete-col:hover {
+    color: var(--danger);
+    border-color: var(--danger);
+}
+
+.grade-pill {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.grade-pass { background: rgba(16, 185, 129, 0.14); color: #059669; }
+.grade-fail { background: rgba(239, 68, 68, 0.14); color: #dc2626; }
+[data-theme="dark"] .grade-pass { color: #34d399; }
+[data-theme="dark"] .grade-fail { color: #f87171; }
+
+.action-btns { display: flex; gap: 6px; flex-wrap: nowrap; }
+.btn-edit, .btn-delete {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 9px;
+    border: none;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: 0.2s;
+}
+.btn-edit { background: rgba(37, 99, 235, 0.12); color: var(--primary); }
+.btn-edit:hover { background: var(--primary); color: white; }
+
+/* ================= ألوان المحتوى المخصصة ================= */
+.label-with-colors {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.label-with-colors label { margin-bottom: 0; }
+
+.color-picker {
+    display: flex;
+    gap: 6px;
+    background: var(--input-bg);
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+}
+
+.color-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    font-size: 0.78rem;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    transition: transform 0.2s;
+}
+
+.color-dot:hover { transform: scale(1.15); }
+.color-dot.active { border-color: var(--text-main); transform: scale(1.1); }
+
+.text-color-default { color: var(--text-main) !important; }
+.text-color-red { color: #ef4444 !important; font-weight: 700; }
+.text-color-yellow { color: #d97706 !important; font-weight: 700; }
+.text-color-green { color: #10b981 !important; font-weight: 700; }
+[data-theme="dark"] .text-color-yellow { color: #fbbf24 !important; }
+[data-theme="dark"] .text-color-green { color: #34d399 !important; }
+
+/* ================= النوافذ المنبثقة ================= */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(6px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(10px, 3vw, 20px);
+    overflow-y: auto;
+}
+
+.modal.show { display: flex; }
+
+.modal-content {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 22px;
+    width: 100%;
+    max-width: 540px;
+    padding: clamp(18px, 3vw, 26px);
+    box-shadow: var(--shadow-lg);
+    max-height: 90dvh;
+    overflow-y: auto;
+    margin: auto;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.modal-header h3 { font-size: clamp(1.08rem, 2.2vw, 1.25rem); font-weight: 800; }
+
+.close-modal {
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+    font-size: 1.4rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    line-height: 1;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    transition: all 0.2s ease;
+}
+
+.close-modal:hover {
+    color: var(--danger);
+    border-color: var(--danger);
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.add-field-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.add-field-row input[type="text"] {
+    flex: 1 1 180px;
+    min-width: 0;
+}
+
+.emoji-trigger-btn {
+    min-width: 46px;
+    min-height: 44px;
+    font-size: 1.25rem;
+    padding: 6px 10px;
+}
+
+.platform-emoji-picker {
+    display: none;
+    grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+    gap: 6px;
+    padding: 10px;
+    margin-bottom: 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background: var(--input-bg);
+    max-height: 165px;
+    overflow-y: auto;
+}
+
+.platform-emoji-picker.show {
+    display: grid;
+}
+
+.emoji-choice-btn {
+    min-height: 36px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    font-size: 1.15rem;
+    display: grid;
+    place-items: center;
+    transition: all 0.15s ease;
+}
+
+.emoji-choice-btn:hover {
+    background: rgba(37, 99, 235, 0.12);
+    transform: scale(1.08);
+}
+
+.emoji-choice-btn.active {
+    background: rgba(124, 58, 237, 0.18);
+    border-color: var(--purple);
+}
+
+.custom-fields-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.custom-field-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+}
+
+.pass-preview-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.pass-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: var(--input-bg);
+    border: 1px dashed var(--purple);
+    color: var(--purple);
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: 0.5px;
+}
+
+/* ================= الاستيراد الجماعي ================= */
+.import-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    background: var(--input-bg);
+    padding: 6px;
+    border-radius: 14px;
+    border: 1px solid var(--border-color);
+    flex-wrap: wrap;
+}
+
+.import-tab {
+    flex: 1 1 180px;
+    padding: 10px 12px;
+    min-height: 40px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.import-tab.active {
+    background: var(--purple);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+}
+
+.file-input-box {
+    width: 100%;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px dashed var(--border-color);
+    background: var(--input-bg);
+    color: var(--text-main);
+    cursor: pointer;
+}
+
+.import-options-row {
+    margin-top: 10px;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    color: var(--text-main);
+}
+
+.checkbox-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    min-height: 18px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: var(--purple);
+    cursor: pointer;
+}
+
+.row-select-checkbox,
+#selectAllGradesCheckbox {
+    width: 18px;
+    height: 18px;
+    min-height: 18px;
+    accent-color: var(--purple);
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+/* ================= الإشعار Toast ================= */
+.toast {
+    position: fixed;
+    bottom: max(20px, env(safe-area-inset-bottom, 20px));
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #0f172a;
+    color: white;
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    max-width: min(92vw, 520px);
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+    z-index: 300;
+    opacity: 0;
+    transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    pointer-events: none;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+[data-theme="dark"] .toast {
+    background: #f8fafc;
+    color: #0f172a;
+}
+
+/* ================= استجابة شاشات الموبايل والتابلت والحواسيب ================= */
+@media (min-width: 1440px) {
+    .container {
+        max-width: 1360px;
+    }
+}
+
+@media (max-width: 900px) {
+    .dashboard-actions {
+        width: 100%;
+    }
+
+    .dashboard-actions > button {
+        flex: 1 1 auto;
+    }
+}
+
+@media (max-width: 640px) {
+    .sheet-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .gpa-box {
+        width: 100%;
+    }
+
+    .toolbar-right-group {
+        justify-content: stretch;
+    }
+
+    .search-box {
+        max-width: none;
+    }
+
+    .modal-footer > button {
+        flex: 1 1 100%;
+    }
+
+    .modern-table th,
+    .modern-table td {
+        padding: 10px 10px;
+        font-size: 0.86rem;
+    }
+}
+
+@media (max-width: 380px) {
+    .logo-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 1.05rem;
+    }
+
+    .btn-icon {
+        width: 38px;
+        height: 38px;
+    }
+}
+
+/* ================= منع طباعة صفحة عرض النتيجة للطالب فقط ================= */
+@media print {
+    body.student-printing-blocked * {
+        display: none !important;
+    }
+
+    body.student-printing-blocked::before {
+        content: "🚫 غير مسموح بطباعة كشف الدرجات؛ المشاهدة متاحة داخل المنصة فقط.";
+        display: block;
+        text-align: center;
+        font-size: 18px;
+        font-weight: 700;
+        padding: 40px;
+    }
+}

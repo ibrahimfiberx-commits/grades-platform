@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#2563eb">
+    <title>بوابة النتائج الأكاديمية 🎓 | نظام إدارة الدرجات</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+
+    <!-- طبقات الخلفية الرسومية الثابتة -->
+    <div class="bg-canvas" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <!-- الشريط العلوي -->
+    <nav class="navbar">
+        <div class="container nav-content">
+            <div class="logo" onclick="handleLogoClick()">
+                <div class="logo-icon">🎓</div>
+                <div>
+                    <h1>بوابة النتائج ✨</h1>
+                    <span>نظام الدرجات التفاعلي</span>
+                </div>
+            </div>
+
+            <div class="nav-actions">
+                <button class="btn-icon" id="themeToggle" title="تبديل الوضع الليلي / النهاري">
+                    <span id="themeEmoji">🌙</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- الحاوية الرئيسية -->
+    <main class="container main-content">
+
+        <!-- 1. الشاشة الرئيسية -->
+        <section id="homeView" class="view active fade-in">
+            <div class="hero-header">
+                <span class="badge">✨ العام الدراسي 2026 - 2027</span>
+                <h2>أهلاً بك في منصة الاستعلام وإدارة الدرجات 🚀</h2>
+                <p>اكتب اسمك الرباعي لتوليد رمزك الخاص وحفظه، ثم استعرض موادك ودرجاتك 📊.</p>
+            </div>
+
+            <div class="portal-cards">
+                <!-- بطاقة الطالب -->
+                <div class="card portal-card student-card" onclick="switchView('studentLoginView')">
+                    <div class="card-shine"></div>
+                    <div class="icon-box blue">🎓</div>
+                    <h3>بوابة الطالب</h3>
+                    <p>احصل على رمزك العشوائي الثابت لأول مرة أو أدخله في المرات القادمة لاستعراض موادك ودرجاتك 📊.</p>
+                    <span class="card-link">دخول الطلاب <i class="fa-solid fa-arrow-left"></i></span>
+                </div>
+
+                <!-- بطاقة التدريسي (مخفية افتراضياً وتظهر بعد Ctrl + Alt + 0 والرمز urukcsd) -->
+                <div id="teacherPortalCard" class="card portal-card teacher-card hidden-portal" onclick="switchView('teacherLoginView')">
+                    <div class="card-shine"></div>
+                    <div class="icon-box purple">🧑‍🏫</div>
+                    <h3>بوابة التدريسي</h3>
+                    <p>لوحة تحكم متقدمة لأستاذ المادة لإضافة حقول مخصصة 🧩، تلوين المحتوى 🎨، وإدارة درجات الطلبة 📝.</p>
+                    <span class="card-link">دخول التدريسيين <i class="fa-solid fa-arrow-left"></i></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. شاشة دخول الطالب -->
+        <section id="studentLoginView" class="view fade-in">
+            <button class="btn-back" onclick="goHome()"><i class="fa-solid fa-arrow-right"></i> العودة للرئيسية</button>
+            
+            <div class="card auth-card">
+                <div class="icon-box blue center-icon">🪪</div>
+                <h2>استعلام الطالب عن النتائج 🔍</h2>
+                <p class="subtitle">اكتب اسمك الرباعي لتوليد رمزك لأول مرة أو أدخل رمزك في المرات القادمة</p>
+
+                <form id="studentLoginForm">
+                    <div class="form-group">
+                        <label>👤 الاسم الرباعي للطالب</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-user"></i>
+                            <input type="text" id="studentNameInput" placeholder="" required>
+                        </div>
+                        <small class="hint-text" id="studentNameHint">✨ لأول مرة: سيتم توليد رمز خاص لك واحفظه جيداً للدخول لاحقاً.</small>
+                    </div>
+
+                    <div class="form-group" id="studentSecretCodeGroup" style="display: none;">
+                        <label>🔑 رمز الدخول الخاص بالطالب (مطلوب في المرات القادمة)</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-key"></i>
+                            <input type="text" id="studentSecretCodeInput" placeholder="مثال: ak@#cd">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary btn-block">
+                        متابعة وعرض النتائج 🎯
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 3. شاشة عرض درجات الطالب (مثبتة على الجهاز ومشاهدة فقط بدون طباعة + زر تسجيل خروج) -->
+        <section id="studentResultView" class="view fade-in student-view-mode">
+            <div class="top-actions">
+                <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                    <span class="badge">🔒 جلسة مثبتة على هذا الجهاز</span>
+                    <span class="badge">👁️ عرض النتيجة فقط</span>
+                </div>
+                <button type="button" class="btn-danger-outline btn-sm" onclick="logoutStudentSession()">
+                    <i class="fa-solid fa-right-from-bracket"></i> تسجيل خروج
+                </button>
+            </div>
+
+            <div class="card result-sheet">
+                <div class="sheet-header">
+                    <div>
+                        <span class="badge">📜 كشف درجات الطالب</span>
+                        <div class="copyable-line">
+                            <h2 id="resStudentName">اسم الطالب الرباعي</h2>
+                            <button type="button" class="btn-outline btn-sm" onclick="copyTextToClipboard(document.getElementById('resStudentName').textContent)">
+                                📋 نسخ الاسم
+                            </button>
+                        </div>
+                        <div class="copyable-line code-line">
+                            <p>🔑 رمز الدخول الثابت (احفظه): <strong id="resStudentCode" dir="ltr">-</strong></p>
+                            <button type="button" class="btn-outline btn-sm" onclick="copyTextToClipboard(document.getElementById('resStudentCode').textContent)">
+                                📋 نسخ الرمز
+                            </button>
+                        </div>
+                    </div>
+                    <div class="gpa-box">
+                        <span>🎯 المعدل</span>
+                        <h3 id="resStudentAvg">0%</h3>
+                        <small id="resStudentStatus">🌟 ناجح</small>
+                    </div>
+                </div>
+
+                <!-- اختيار المادة لعرض درجة المادة المختارة فقط -->
+                <div class="subjects-selector-box">
+                    <label>📚 اختر المادة لعرض درجتها وتفاصيلها:</label>
+                    <div id="studentSubjectsChips" class="subjects-chips"></div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="modern-table">
+                        <thead id="studentGradesTableHead">
+                            <tr>
+                                <th>#</th>
+                                <th>📚 اسم المادة</th>
+                                <th>👨‍🏫 أستاذ المادة</th>
+                                <th>💯 الدرجة </th>
+                                <th>🏅 التقدير</th>
+                                <th>💬 ملاحظات التدريسي</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentGradesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. شاشة دخول التدريسي -->
+        <section id="teacherLoginView" class="view fade-in">
+            <button class="btn-back" onclick="goHome()"><i class="fa-solid fa-arrow-right"></i> العودة للرئيسية</button>
+
+            <div class="card auth-card">
+                <div class="icon-box purple center-icon">🔐</div>
+                <h2>بوابة التدريسيين 🧑‍🏫</h2>
+                <p class="subtitle">اختر المادة وأدخل الرمز السري الخاص بالمادة لإدارة الدرجات</p>
+
+                <form id="teacherLoginForm">
+                    <div class="form-group">
+                        <label>📚 اختر المادة الدراسية</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-book"></i>
+                            <select id="subjectSelect" required></select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🛡️ الرمز السري للمادة</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <input type="password" id="subjectCodeInput" placeholder="أدخل رمز المادة..." required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-purple btn-block">
+                        دخول لوحة التحكم 🚀
+                    </button>
+                </form>
+
+                <div class="divider"><span>أو ✨</span></div>
+
+                <button class="btn-outline btn-block" onclick="openNewSubjectModal()">
+                    ➕ إنشاء مادة جديدة وتعيين رمز لها
+                </button>
+            </div>
+        </section>
+
+        <!-- 5. لوحة تحكم التدريسي -->
+        <section id="teacherDashboardView" class="view fade-in">
+            <div class="dashboard-header">
+                <div>
+                    <button class="btn-back" onclick="switchView('teacherLoginView')"><i class="fa-solid fa-right-from-bracket"></i> خروج من المادة</button>
+                    <h2 id="dashSubjectName">إدارة مادة</h2>
+                    <p id="dashTeacherName">التدريسي</p>
+                </div>
+                <div class="dashboard-actions">
+                    <button class="btn-outline" onclick="openEditSubjectModal()">
+                        ✏️ تعديل المادة ورمزها
+                    </button>
+                    <button class="btn-danger-outline" onclick="deleteCurrentSubject()">
+                        🗑️ حذف المادة
+                    </button>
+                    <button class="btn-outline" onclick="openManageFieldsModal()">
+                        🧩 إدارة حقول المادة
+                    </button>
+                    <button class="btn-outline" onclick="openBulkImportModal()">
+                        📥 استيراد جماعي (700+ طالب)
+                    </button>
+                    <button class="btn-outline" onclick="exportSubjectCSV()">
+                        📤 تصدير Excel / CSV
+                    </button>
+                    <button class="btn-outline" onclick="exportSubjectWord()">
+                        📝 تصدير Word
+                    </button>
+                    <button class="btn-outline" onclick="exportSubjectPDF()">
+                        📄 تصدير PDF
+                    </button>
+                    <button class="btn-purple" onclick="openGradeModal()">
+                        ➕ إضافة طالب
+                    </button>
+                </div>
+            </div>
+
+            <!-- إحصائيات سريعة -->
+            <div class="stats-grid">
+                <div class="card stat-card">
+                    <div class="stat-icon blue">👥</div>
+                    <div><span>عدد الطلبة</span><h3 id="statTotalStudents">0</h3></div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-icon green">✅</div>
+                    <div><span>نسبة النجاح</span><h3 id="statPassRate">0%</h3></div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-icon purple">📈</div>
+                    <div><span>متوسط الدرجات</span><h3 id="statAvgGrade">0</h3></div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-icon orange">🏆</div>
+                    <div><span>أعلى درجة</span><h3 id="statMaxGrade">0</h3></div>
+                </div>
+            </div>
+
+            <!-- جدول إدارة الدرجات -->
+            <div class="card table-card">
+                <div class="table-toolbar">
+                    <h3>📋 قائمة درجات الطلبة</h3>
+                    <div class="toolbar-right-group">
+                        <button type="button" id="deleteSelectedBtn" class="btn-danger-outline btn-sm" onclick="deleteSelectedGrades()" style="display: none;">
+                            🗑️ حذف المحدد (<span id="selectedGradesCount">0</span>)
+                        </button>
+                        <button type="button" id="deleteAllBtn" class="btn-danger-outline btn-sm" onclick="deleteAllGrades()">
+                            🧹 حذف الكل
+                        </button>
+                        <div class="search-box">
+                            <i class="fa-solid fa-search"></i>
+                            <input type="text" id="teacherSearchInput" placeholder="ابحث بالاسم الرباعي أو رمز الدخول...">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="modern-table">
+                        <thead id="teacherGradesTableHead"></thead>
+                        <tbody id="teacherGradesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- نافذة منبثقة مخصصة متناسقة لتعديل/إضافة عنوان الحقل مع اختيار الإيموجي -->
+    <div id="customPromptModal" class="modal">
+        <div class="modal-content scale-in" style="max-width: 460px;">
+            <div class="modal-header">
+                <h3 id="customPromptTitle">✏️ تعديل عنوان الحقل</h3>
+                <button class="close-modal" onclick="closeCustomPromptModal(null)">&times;</button>
+            </div>
+            <form id="customPromptForm">
+                <div class="form-group" id="customPromptEmojiGroup" style="display: none;">
+                    <label>🎭 اختر الإيموجي المناسب</label>
+                    <input type="hidden" id="promptSelectedEmojiInput" value="🧩">
+                    <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
+                        <button type="button" id="promptEmojiPickerBtn" class="btn-outline emoji-trigger-btn" title="اختر إيموجي">🧩</button>
+                        <input type="text" id="promptManualEmojiInput" placeholder="أو اكتب إيموجي..." style="max-width: 140px;">
+                    </div>
+                    <div id="promptEmojiPickerBox" class="platform-emoji-picker"></div>
+                </div>
+                <div class="form-group">
+                    <label id="customPromptLabel">أدخل الاسم الجديد للحقل:</label>
+                    <input type="text" id="customPromptInput" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-outline" onclick="closeCustomPromptModal(null)">إلغاء</button>
+                    <button type="submit" class="btn-purple">💾 حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة: عرض الرمز العشوائي للطالب ليحفظه -->
+    <div id="studentCodeNoticeModal" class="modal">
+        <div class="modal-content scale-in" style="max-width: 440px; text-align: center;">
+            <div class="modal-header">
+                <h3>🔑 تم توليد رمز الدخول الخاص بك</h3>
+                <button class="close-modal" onclick="closeModal('studentCodeNoticeModal')">&times;</button>
+            </div>
+            <p class="subtitle">احفظ هذا الرمز جيداً؛ ستحتاج إليه مع اسمك الرباعي في المرات القادمة.</p>
+            <div class="pass-preview-row" style="justify-content: center; margin-bottom: 18px;">
+                <code id="generatedStudentCodeDisplay" class="pass-badge" dir="ltr" style="font-size: 1.35rem;">ak@#cd</code>
+                <button type="button" class="btn-outline btn-sm" onclick="copyTextToClipboard(document.getElementById('generatedStudentCodeDisplay').textContent)">📋 نسخ</button>
+            </div>
+            <button type="button" class="btn-primary btn-block" onclick="continueToStudentResult()">
+                مشاهدة المواد والدرجات الآن 🎯
+            </button>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة: إضافة / تعديل درجة وحقولها الملونة -->
+    <div id="gradeModal" class="modal">
+        <div class="modal-content scale-in">
+            <div class="modal-header">
+                <h3 id="gradeModalTitle">➕ إضافة طالب ودرجته</h3>
+                <button class="close-modal" onclick="closeModal('gradeModal')">&times;</button>
+            </div>
+            <form id="gradeForm">
+                <input type="hidden" id="editGradeIndex" value="-1">
+                
+                <div class="form-group">
+                    <label>👤 الاسم الرباعي للطالب</label>
+                    <input type="text" id="modalStudentName" placeholder="أدخل الاسم الرباعي للطالب..." required>
+                    <small class="hint-text">🎲 يولّد النظام رمزاً عشوائياً ثابتاً تلقائياً، ويمكنك تعديله يدوياً متى شئت.</small>
+                </div>
+
+                <div class="form-group" id="modalStudentCodeBox">
+                    <label>🔑 رمز الدخول الخاص بالطالب (يمكن تعديله)</label>
+                    <div class="pass-preview-row">
+                        <input type="text" id="modalStudentCode" dir="ltr" placeholder="يُولّد تلقائياً عند الحفظ أو اكتب رمزاً مخصصاً..." style="min-height: 38px; padding: 6px 12px; font-weight: 700;">
+                        <button type="button" class="btn-outline btn-sm" onclick="copyTextToClipboard(document.getElementById('modalStudentCode').value)">📋 نسخ</button>
+                    </div>
+                </div>
+
+                <div class="form-group" id="modalStudentScoreGroup">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <label id="modalStudentScoreLabel">💯 الدرجة (من <span id="modalScoreMaxSpan">100</span>)</label>
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <span class="hint-text">من كم؟</span>
+                            <input type="number" id="modalScoreScaleInput" min="1" max="1000" step="any" value="100" onchange="updateSubjectScoreScale(this.value)" style="width:84px; min-height:32px; padding:4px 8px;">
+                        </div>
+                    </div>
+                    <input type="number" id="modalStudentScore" min="0" max="100" step="any" placeholder="أدخل الدرجة..." required>
+                </div>
+
+                <div id="dynamicFieldsContainer"></div>
+
+                <div class="form-group">
+                    <div class="label-with-colors">
+                        <label>💬 ملاحظات (اختياري)</label>
+                        <div class="color-picker" data-target="modalStudentNote" data-color="default">
+                            <button type="button" class="color-dot dot-default active" data-val="default" title="لون افتراضي">⚪</button>
+                            <button type="button" class="color-dot dot-green" data-val="green" title="أخضر">🟢</button>
+                            <button type="button" class="color-dot dot-yellow" data-val="yellow" title="أصفر">🟡</button>
+                            <button type="button" class="color-dot dot-red" data-val="red" title="أحمر">🔴</button>
+                        </div>
+                    </div>
+                    <input type="text" id="modalStudentNote" placeholder="أدخل ملاحظاتك هنا...">
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-outline" onclick="closeModal('gradeModal')">إغلاق</button>
+                    <button type="button" class="btn-primary" id="saveAndNextBtn" onclick="saveGrade(true)">⚡ حفظ وإضافة التالي</button>
+                    <button type="submit" class="btn-purple">💾 حفظ وإغلاق</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة: الاستيراد الجماعي للدرجات (PDF / Word / CSV / لصق مباشر) -->
+    <div id="bulkImportModal" class="modal">
+        <div class="modal-content scale-in" style="max-width: 640px;">
+            <div class="modal-header">
+                <h3>📥 استيراد جماعي لدرجات الطلبة</h3>
+                <button class="close-modal" onclick="closeModal('bulkImportModal')">&times;</button>
+            </div>
+
+            <div class="import-tabs">
+                <button type="button" class="import-tab active" id="tabPasteBtn" onclick="switchImportTab('paste')">📋 لصق من Excel / Word / نص</button>
+                <button type="button" class="import-tab" id="tabFileBtn" onclick="switchImportTab('file')">📄 رفع ملف PDF أو Word أو CSV</button>
+            </div>
+
+            <p class="hint-text" style="margin-bottom: 12px;">
+                💡 <strong>أي بيانات تُرسل تُضاف تلقائياً</strong> مع ترتيب الحقول حسب ترتيب الملف المرفوع وتوليد رمز عشوائي ثابت لكل طالب.
+            </p>
+
+            <!-- تبويب اللصق المباشر -->
+            <div id="importPastePanel">
+                <div class="form-group">
+                    <label>📋 الصق بيانات الطلبة هنا (حتى مئات الطلبة دفعة واحدة)</label>
+                    <textarea id="bulkPasteTextarea" rows="8" placeholder="أحمد علي حسن جاسم	92	ممتاز&#10;زينب محمد كريم علي	85	Mid 10%: 8"></textarea>
+                </div>
+                <div class="import-options-row">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="overwriteExistingCheckbox" checked>
+                        <span>تحديث درجة الطالب إذا كان اسمه الرباعي موجوداً مسبقاً (مع الحفاظ على رمزه الثابت)</span>
+                    </label>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-outline" onclick="closeModal('bulkImportModal')">إلغاء</button>
+                    <button type="button" class="btn-purple" onclick="processBulkPaste()">⚡ استيراد الكل الآن</button>
+                </div>
+            </div>
+
+            <!-- تبويب رفع ملف PDF أو Word أو CSV -->
+            <div id="importFilePanel" style="display: none;">
+                <div class="form-group">
+                    <label>📄 اختر ملف PDF أو Word (.docx / .doc) أو CSV</label>
+                    <input type="file" id="bulkCsvFileInput" accept=".pdf,.docx,.doc,.csv,application/pdf,text/csv,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" class="file-input-box">
+                </div>
+                <div class="import-options-row">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="overwriteFileExistingCheckbox" checked>
+                        <span>تحديث درجة الطالب إذا كان اسمه الرباعي موجوداً مسبقاً (مع الحفاظ على رمزه الثابت)</span>
+                    </label>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-outline" onclick="closeModal('bulkImportModal')">إلغاء</button>
+                    <button type="button" class="btn-purple" onclick="processBulkCsvFile()">📥 استيراد الملف</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة: إدارة حقول المادة المخصصة -->
+    <div id="manageFieldsModal" class="modal">
+        <div class="modal-content scale-in">
+            <div class="modal-header">
+                <h3>🧩 إدارة الحقول المخصصة للمادة</h3>
+                <button class="close-modal" onclick="closeModal('manageFieldsModal')">&times;</button>
+            </div>
+            <p class="subtitle" style="text-align: right; margin-bottom: 15px;">
+                أضف الحقول التي تريدها لمادتك، حدد نسبتها (مثل من 20 أو 10)، ورتبها أو انقلها لأي موقع ✨.
+            </p>
+            
+            <form id="addCustomFieldForm" class="add-field-row">
+                <input type="hidden" id="selectedFieldEmojiInput" value="🧩">
+                <button type="button" id="fieldEmojiPickerBtn" class="btn-outline emoji-trigger-btn" title="اختر إيموجي الحقل">🧩</button>
+                <input type="text" id="newFieldNameInput" placeholder="أدخل اسم الحقل..." required>
+                <input type="number" id="newFieldMaxInput" min="1" max="1000" step="any" placeholder="من كم؟" title="نسبة / درجة الحقل (اختياري)" style="max-width: 96px;">
+                <button type="submit" class="btn-purple">➕ إضافة</button>
+            </form>
+
+            <div id="platformEmojiPickerBox" class="platform-emoji-picker"></div>
+
+            <div class="custom-fields-list" id="customFieldsList"></div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-outline" onclick="closeModal('manageFieldsModal')">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة: إنشاء مادة جديدة -->
+    <div id="newSubjectModal" class="modal">
+        <div class="modal-content scale-in">
+            <div class="modal-header">
+                <h3>📚 إضافة مادة دراسية جديدة</h3>
+                <button class="close-modal" onclick="closeModal('newSubjectModal')">&times;</button>
+            </div>
+            <form id="newSubjectForm">
+                <div class="form-group">
+                    <label>📖 اسم المادة</label>
+                    <input type="text" id="newSubName" placeholder="أدخل اسم المادة..." required>
+                </div>
+                <div class="form-group">
+                    <label>👨‍🏫 اسم التدريسي</label>
+                    <input type="text" id="newSubTeacher" placeholder="أدخل اسم التدريسي..." required>
+                </div>
+                <div class="form-group">
+                    <label>💯 درجة المادة من كم؟ (مثال: 100 أو 50 أو 20)</label>
+                    <input type="number" id="newSubMaxScore" min="1" max="1000" step="any" value="100" required>
+                </div>
+                <div class="form-group">
+                    <label>🔐 الرمز السري للمادة (للدخول مستقبلاً)</label>
+                    <input type="text" id="newSubCode" placeholder="أدخل رمزاً سرياً للمادة..." required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-outline" onclick="closeModal('newSubjectModal')">إلغاء</button>
+                    <button type="submit" class="btn-purple">🚀 إنشاء والدخول</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة: تعديل بيانات المادة ورمزها -->
+    <div id="editSubjectModal" class="modal">
+        <div class="modal-content scale-in">
+            <div class="modal-header">
+                <h3>✏️ تعديل بيانات المادة ورمزها</h3>
+                <button class="close-modal" onclick="closeModal('editSubjectModal')">&times;</button>
+            </div>
+            <form id="editSubjectForm">
+                <div class="form-group">
+                    <label>📖 اسم المادة</label>
+                    <input type="text" id="editSubName" placeholder="أدخل اسم المادة..." required>
+                </div>
+                <div class="form-group">
+                    <label>👨‍🏫 اسم التدريسي</label>
+                    <input type="text" id="editSubTeacher" placeholder="أدخل اسم التدريسي..." required>
+                </div>
+                <div class="form-group">
+                    <label>💯 درجة المادة من كم؟ (مثال: 100 أو 50 أو 20)</label>
+                    <input type="number" id="editSubMaxScore" min="1" max="1000" step="any" value="100" required>
+                </div>
+                <div class="form-group">
+                    <label>🔐 الرمز السري للمادة</label>
+                    <input type="text" id="editSubCode" placeholder="أدخل الرمز السري للمادة..." required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-outline" onclick="closeModal('editSubjectModal')">إلغاء</button>
+                    <button type="submit" class="btn-purple">💾 حفظ التعديلات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة: التحقق من رمز فتح بوابة التدريسي -->
+    <div id="teacherUnlockModal" class="modal">
+        <div class="modal-content scale-in" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3>🔐 رمز فتح بوابة التدريسي</h3>
+                <button class="close-modal" onclick="closeModal('teacherUnlockModal')">&times;</button>
+            </div>
+            <form id="teacherUnlockForm">
+                <div class="form-group">
+                    <label>🗝️ أدخل رمز الوصول الخاص بالتدريسي</label>
+                    <input type="password" id="teacherUnlockInput" placeholder="أدخل الرمز..." autocomplete="off" required>
+                    <small class="hint-text">🔒 لن تظهر بوابة التدريسي إلا بعد إدخال الرمز الصحيح.</small>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-outline" onclick="closeModal('teacherUnlockModal')">إلغاء</button>
+                    <button type="submit" class="btn-purple">🔓 تأكيد وإظهار</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- إشعار منبثق -->
+    <div id="toast" class="toast"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
